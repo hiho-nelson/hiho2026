@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
+/* Variables */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #ff7700;
+  --color-primary-dark: rgb(255, 92, 5);
+  --color-accent: orangered;
+  --color-dark: rgb(17, 35, 47);
+  --color-light: #fff;
+  --color-bg-light: rgb(255, 249, 236);
+  --color-gray: rgb(126, 126, 126);
+  --color-red: rgb(255, 0, 0);
+
+  --font-primary: var(--font-scout), sans-serif;
+  --font-secondary: Arial, sans-serif;
+
+  --section-height: 100vh;
+  --standard-gap: 20px;
+  --standard-padding: 50px;
+
+  /* Base theme variables */
+  --background: var(--color-light);
+  --foreground: var(--color-dark);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Colors - mapped to Tailwind color utilities */
+  --color-primary: #ff7700;
+  --color-primary-dark: rgb(255, 92, 5);
+  --color-accent: orangered;
+  --color-dark: rgb(17, 35, 47);
+  --color-light: #fff;
+  --color-bg-light: rgb(255, 249, 236);
+  --color-gray: rgb(126, 126, 126);
+  --color-red: rgb(255, 0, 0);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Fonts */
+  --font-primary: var(--font-scout), sans-serif;
+  --font-secondary: Arial, sans-serif;
+
+  /* Spacing */
+  --spacing-standard-gap: 20px;
+  --spacing-standard-padding: 50px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-primary);
 }
