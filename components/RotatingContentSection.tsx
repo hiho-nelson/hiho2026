@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -23,86 +23,133 @@ export default function RotatingContentSection() {
     })
   );
 
-  // 初始化方块圆形排列 - 前半部分正向旋转，后半部分反向旋转
-  useEffect(() => {
-    if (!squaresRef.current.length) return;
-
-    const halfSquares = Math.floor(squaresRef.current.length / 2);
-
-    squaresRef.current.forEach((square, index) => {
-      if (!square) return;
-
-      const angle = rotatingSquaresConfig.rotationAngle * index;
-      const rotation = index < halfSquares 
-        ? angle 
-        : -rotatingSquaresConfig.rotationAngle * (index - halfSquares + 1);
-      
-      square.style.transform = `rotate(${rotation}deg)`;
-    });
-  }, []);
-
-  // GSAP 滚动动画
+  // 使用 GSAP matchMedia 处理响应式动画
   useGSAP(
     () => {
-      if (!rotateWrapperRef.current || !squaresRef.current.length) return;
+      if (!sectionRef.current) return;
 
-      const trigger = sectionRef.current;
-      const scrollConfig = {
-        trigger,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: 2.5,
-      };
+      // 创建 matchMedia 实例
+      const mm = gsap.matchMedia();
 
-      // 1. 方块容器旋转动画
-      gsap.to(rotateWrapperRef.current, {
-        rotation: rotatingSquaresConfig.rotationDegrees / 5,
-        scrollTrigger: scrollConfig,
-      });
+      // 桌面端：设置完整的滚动动画
+      mm.add("(min-width: 768px)", () => {
+        if (!rotateWrapperRef.current || !squaresRef.current.length || !sectionRef.current) return;
 
-      // 2. 方块高度动态变化
-      ScrollTrigger.create({
-        ...scrollConfig,
-        onUpdate: (self) => {
-          const newHeight = rotatingSquaresConfig.heightBase + 
-                           self.progress * rotatingSquaresConfig.heightMax;
-          squaresRef.current.forEach((square) => {
-            if (square) square.style.height = `${newHeight}%`;
-          });
-        },
-      });
+        // 初始化方块圆形排列
+        const halfSquares = Math.floor(squaresRef.current.length / 2);
+        squaresRef.current.forEach((square, index) => {
+          if (!square) return;
 
-      // 3. 标题进入动画
-      gsap.from(".animated-title", {
-        y: 120,
-        duration: 1,
-        scrollTrigger: {
+          const angle = rotatingSquaresConfig.rotationAngle * index;
+          const rotation = index < halfSquares 
+            ? angle 
+            : -rotatingSquaresConfig.rotationAngle * (index - halfSquares + 1);
+          
+          square.style.transform = `rotate(${rotation}deg)`;
+        });
+
+        const trigger = sectionRef.current;
+        const scrollConfig = {
           trigger,
-          start: "50% 80%",
-          end: "70% center",
-          scrub: 1.5,
-        },
-        stagger: {
-          amount: 0.5,
-          from: "start",
-          ease: "power1.inOut",
-        },
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 2.5,
+        };
+
+        // 1. 方块容器旋转动画
+        gsap.to(rotateWrapperRef.current, {
+          rotation: rotatingSquaresConfig.rotationDegrees / 5,
+          scrollTrigger: scrollConfig,
+        });
+
+        // 2. 方块高度动态变化
+        ScrollTrigger.create({
+          ...scrollConfig,
+          onUpdate: (self) => {
+            const newHeight = rotatingSquaresConfig.heightBase + 
+                             self.progress * rotatingSquaresConfig.heightMax;
+            squaresRef.current.forEach((square) => {
+              if (square) square.style.height = `${newHeight}%`;
+            });
+          },
+        });
+
+        // 3. 标题进入动画
+        gsap.from(".animated-title", {
+          y: 120,
+          duration: 1,
+          scrollTrigger: {
+            trigger,
+            start: "50% 80%",
+            end: "70% center",
+            scrub: 1.5,
+          },
+          stagger: {
+            amount: 0.5,
+            from: "start",
+            ease: "power1.inOut",
+          },
+        });
       });
+
+      // 移动端：简单的淡入动画（可选）
+      mm.add("(max-width: 767px)", () => {
+        // 移动端可以设置简单的动画，或者不设置任何动画
+        gsap.from(".animated-title", {
+          y: 50,
+          opacity: 0,
+          duration: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+          stagger: {
+            amount: 0.3,
+            from: "start",
+          },
+        });
+
+        gsap.from(".square-mobile", {
+          opacity: 0,
+          y: 30,
+          duration: 0.6,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 70%",
+            toggleActions: "play none none none",
+          },
+          stagger: {
+            amount: 0.4,
+            from: "start",
+          },
+        });
+      });
+
+      // 清理：当组件卸载时，revert 所有 matchMedia 动画
+      return () => {
+        mm.revert();
+      };
     },
-    { scope: sectionRef, dependencies: [] }
+    { scope: sectionRef }
   );
 
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-[1500px] bg-bg-light p-standard-padding pb-[500px] overflow-hidden flex flex-col items-center"
+      className="relative w-full bg-bg-light overflow-hidden flex flex-col items-center
+                 h-auto min-h-[800px] md:h-[1500px] 
+                 p-4 md:p-standard-padding 
+                 pb-20 md:pb-[500px]"
     >
-      {/* 描述文本 - 左上角固定 */}
-      <div className="absolute top-standard-padding left-standard-padding z-10">
-        <h2 className="text-2xl font-bold text-red font-primary mb-4">
+      {/* 描述文本 - 移动端顶部，桌面端左上角 */}
+      <div className="w-full md:absolute md:top-standard-padding md:left-standard-padding z-10 mb-6 md:mb-0">
+        <h2 className="text-lg md:text-2xl font-bold text-red font-primary mb-2 md:mb-4">
           Small Title
         </h2>
-        <p className="w-[350px] text-sm font-normal leading-4 font-secondary">
+        <p className="w-full md:w-[350px] text-xs md:text-sm font-normal leading-5 md:leading-4 font-secondary">
           Before 1961, International Harvester built tools that helped build,
           feed, and defend America. Then they shifted gears, producing sport
           utility vehicles that soon found a place in American driveways. The
@@ -112,16 +159,36 @@ export default function RotatingContentSection() {
         </p>
       </div>
 
-      {/* 中央大标题 - 背景层，在方块下方 */}
-      <div className="flex flex-col items-center justify-center z-1 pointer-events-none leading-[1em] text-[408px] font-primary font-bold uppercase text-center relative mt-[100px]">
+      {/* 中央大标题 - 移动端更小，桌面端保持原样 */}
+      <div className="flex flex-col items-center justify-center z-1 pointer-events-none 
+                      leading-[0.9em] md:leading-[1em] 
+                      text-[80px] md:text-[408px] 
+                      font-primary font-bold uppercase text-center 
+                      relative mt-8 md:mt-[100px] mb-8 md:mb-0">
         <h2 className="animated-title">Be Where</h2>
         <h2 className="animated-title">The People</h2>
       </div>
 
-      {/* 旋转方块容器 - 前景层，在标题上方 */}
+      {/* 移动端：网格布局 */}
+      <div className="md:hidden w-full max-w-[600px] grid grid-cols-2 gap-3 px-4 mb-8 z-10">
+        {squares.slice(0, 8).map((square) => (
+          <div
+            key={square.id}
+            className="square-mobile bg-white w-full aspect-3/4 p-2 rounded-[5px] overflow-hidden"
+          >
+            <div
+              className="square-image w-full h-full bg-gray-400 bg-cover bg-center bg-no-repeat rounded-[3px]"
+              style={{ backgroundImage: `url(${square.imageUrl})` }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* 桌面端：旋转方块容器 */}
       <div
         ref={rotateWrapperRef}
-        className="rotate-wrapper absolute top-[150px] left-1/2 -translate-x-1/2 w-[1400px] h-[1400px] flex justify-center items-center z-10"
+        className="hidden md:flex rotate-wrapper absolute top-[150px] left-1/2 -translate-x-1/2 
+                   w-[1400px] h-[1400px] justify-center items-center z-10"
       >
         {squares.map((square, index) => (
           <div
@@ -141,8 +208,11 @@ export default function RotatingContentSection() {
         ))}
       </div>
 
-      {/* 橙色强调标题 */}
-      <div className="orange-title animated-title relative -top-[100px] text-[30em] font-primary font-bold  text-center text-primary-dark z-10">
+      {/* 橙色强调标题 - 移动端更小 */}
+      <div className="orange-title animated-title relative 
+                      text-[80px] md:text-[30em] 
+                      font-primary font-bold text-center text-primary-dark 
+                      z-10 mt-4 md:-top-[100px] leading-[0.9em] md:leading-[1em]">
         Hang Out
       </div>
     </section>

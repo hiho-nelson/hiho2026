@@ -104,9 +104,9 @@ const HeroSection = () => {
           />
         </video>
 
-        <div className="hero-content invisible relative z-2 flex flex-row w-full h-full items-center justify-between p-[3%] font-primary">
+        <div className="hero-content invisible relative z-2 flex flex-col md:flex-row w-full h-full items-center justify-between p-4 md:p-[3%] font-primary">
           {/* 左侧列 */}
-          <div className="relative w-full h-full flex flex-col justify-center font-primary text-primary-dark text-[192px] uppercase font-bold leading-[0.8em]">
+          <div className="relative w-full h-full flex flex-col justify-center font-primary text-primary-dark text-[48px] md:text-[192px] uppercase font-bold leading-[0.8em]">
             <div className="overflow-hidden">
               <h2 className="hero-title relative">Good</h2>
             </div>
@@ -116,7 +116,7 @@ const HeroSection = () => {
           </div>
 
           {/* 右侧列 */}
-          <div className="relative w-full h-full flex flex-col justify-center font-primary text-[192px] uppercase font-bold text-white leading-[0.8em]">
+          <div className="relative w-full h-full flex flex-col justify-center font-primary text-[48px] md:text-[192px] uppercase font-bold text-white leading-[0.8em]">
             <ul className="hero-list">
               {heroFeatureList.map((feature, index) => (
                 <li key={index} className="hero-item">
